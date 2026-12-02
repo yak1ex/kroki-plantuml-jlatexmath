@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+
+exec java -Djava.awt.headless=true -jar /opt/plantuml-jlatexmath/plantuml.jar "$@"
