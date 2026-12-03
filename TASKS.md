@@ -12,15 +12,14 @@ Maintain a small derived Kroki image that restores PlantUML math rendering using
 
 ## Current status
 
-The image, test script, README, GitHub Actions workflow, and Dependabot configuration exist. Local rendering was tested on 2026-09-06 as recorded below. GitHub Actions, GHCR publication, and package permissions have not been verified. A local initial commit `174f8e8` already exists. The historical conversation was imported into this file and `AGENTS.md` on 2026-12-02; its results have not been rerun in that import.
+The image, test script, README, GitHub Actions workflow, and Dependabot configuration exist. T001 local build and rendering verification passed again on 2026-12-03 in Ubuntu WSL, as recorded below. GitHub Actions, GHCR publication, package permissions, and Dependabot operation remain unverified. A local initial commit `174f8e8` already exists. The historical conversation was imported into this file and `AGENTS.md` on 2026-12-02; that import did not rerun its results.
 
 ## Current plan
 
-1. `T001` — Refresh local build and functional verification when next working on the image.
-2. `T002` — Verify GitHub Actions and GHCR publication once repository setup and external operations are authorized.
-3. `T003` — Verify Dependabot operation in the GitHub repository after setup.
+1. `T002` — Verify GitHub Actions and GHCR publication once repository setup and external operations are authorized.
+2. `T003` — Verify Dependabot operation in the GitHub repository after setup.
 
-The local checks precede remote verification. Last reviewed: 2026-12-02.
+The local checks precede remote verification; T001 completed on 2026-12-03. Last reviewed: 2026-12-03.
 
 ## Active work
 
@@ -33,11 +32,16 @@ The local checks precede remote verification. Last reviewed: 2026-12-02.
 
 ### T001 — Build and test the overlay
 
-- Status: in progress
+- Status: completed
 - Objective: Verify the current image builds and renders ordinary and mathematical PlantUML through Kroki.
 - Implemented: Kroki `0.32.1`, PlantUML `1.2026.6`, pinned SHA-256 digests, Java wrapper, HTTP regression tests, and documentation.
 - Historical verification, 2026-09-06, from the imported conversation: Docker build succeeded; WSL ran `./scripts/test-image.sh kroki-jlatexmath:test` with `PASS: ordinary (3830 bytes)` and `PASS: jlatexmath (16696 bytes)`. The stock image returned a 490-byte SVG containing the literal formula. Shell syntax checks and YAML parsing passed; the image was checked for `kroki` user, both executables, and PlantUML version. Cygwin readiness tests timed out despite server startup; WSL passed.
-- Remaining: Repeat build and functional checks against the current workspace and record the results; verify shell executable modes in a checkout where relevant.
+- Verification, 2026-12-03: From the repository root in Ubuntu WSL, `docker build -t kroki-jlatexmath:test .` passed; the download/install step ran and both pinned artifact SHA-256 checks passed. Built image: `sha256:6094eeb70627d21ad659feee08b94950f1edd71ea8cc7f5b8058f7ff84de9582`.
+- Functional verification, 2026-12-03: `./scripts/test-image.sh kroki-jlatexmath:test` passed in Ubuntu WSL: `PASS: ordinary (3830 bytes)` and `PASS: jlatexmath (16696 bytes)`. The math test checks SVG content and rejects the literal formula fallback; HTTP 200 alone was not used as the acceptance criterion.
+- Shell and runtime verification, 2026-12-03: `sh -n bin/plantuml-jlatexmath scripts/test-image.sh` passed in Ubuntu WSL; `test -x` passed for both scripts and `git ls-files --stage bin/plantuml-jlatexmath scripts/test-image.sh` recorded both as `100755`. A `docker run --rm --entrypoint sh kroki-jlatexmath:test -c ...` inspection confirmed runtime user `kroki`, executable native and wrapper paths, `KROKI_PLANTUML_BIN_PATH=/usr/local/bin/plantuml-jlatexmath`, and PlantUML `1.2026.6` from both executables.
+- Native preservation, 2026-12-03: `docker run --rm --entrypoint sha256sum yuzutech/kroki:0.32.1 /usr/bin/plantuml` and the same command with `kroki-jlatexmath:test` both returned `b362fc773af502578b0962af8e67f055a07d965b4d56199ddc5be1e635049de2`. These two commands ran from PowerShell against Docker Desktop.
+- Diagnostic failure, 2026-12-03: An initial combined WSL shell hash comparison failed with `sh: 1: /usr/bin/plantuml: not found` while passing a quoted multi-command expression through PowerShell/WSL. Separate direct Docker checksum commands above succeeded and resolved this check. WSL also emitted a localhost-proxy/NAT warning; build and functional tests nevertheless passed.
+- Remaining: None for T001. Remote checks belong to T002 and T003; no GitHub execution or image publication was performed in this verification cycle.
 - Notes: The math regression rejects the known literal fallback. The unversioned HTTP JLaTeXMath bundle is integrity-checked with a pinned digest.
 
 ### T002 — Verify CI and image publication
