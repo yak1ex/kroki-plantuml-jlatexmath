@@ -23,10 +23,10 @@ The local checks precede remote verification; T001 completed on 2026-12-03. Last
 
 ## Active work
 
-- Task: `none`
-- Current step: None.
-- Waiting on: `none`
-- Required action: None.
+- Task: `T002`
+- Current step: Verify main publication, pull-request build/test behavior, and the published image.
+- Waiting on: GitHub Actions execution.
+- Required action: Agent to inspect runs and verify GHCR image access and rendering.
 
 ## Tasks
 
@@ -50,6 +50,12 @@ The local checks precede remote verification; T001 completed on 2026-12-03. Last
 - Objective: Verify pull-request build and test behavior, and successful main/release publication to GHCR after tests.
 - Implemented: Workflow builds and tests before GHCR login and publishing on pushes; PRs do not publish.
 - Verification: YAML parsed locally on 2026-09-06. GitHub execution, GHCR publication, and package permissions remain unverified.
+- Preflight, 2026-12-03: User authorized proceeding with T002. `git remote -v` returned no remotes; `gh auth status` confirmed an authenticated account with `repo` and `workflow` scopes. `gh repo view <authenticated-owner>/kroki-plantuml-jlatexmath --json nameWithOwner,url,visibility,defaultBranchRef,isEmpty` found no repository. `gh repo list <authenticated-owner> --limit 200 --json name,nameWithOwner,url` filtered for Kroki/PlantUML returned no matching repository in that result set. No remote writes were performed.
+- Workflow review, 2026-12-03: `.github/workflows/image.yml` triggers on pull requests and pushes to `main`/`v*`; functional tests precede login and publication, and all publication steps require a push event. This is source inspection only, not evidence of successful GitHub execution.
+- Blocker: No configured GitHub target; repository creation requires a concrete owner/name and visibility decision. Asked the user to supply an existing repository or choose a new private/public repository. Classify this setup as part of T002.
+- Setup, 2026-12-03: User selected a public repository. `gh repo create <approved-owner>/kroki-plantuml-jlatexmath --public --description ...` succeeded, and `git remote add origin https://github.com/<approved-owner>/kroki-plantuml-jlatexmath.git` configured the approved target. `gh repo view ... --json url,visibility,isEmpty` confirmed a public, empty repository; `gh api repos/<approved-owner>/kroki-plantuml-jlatexmath/actions/permissions` confirmed Actions enabled with all actions allowed. The missing-target blocker is resolved.
+- Current blocker, 2026-12-03: The GitHub skill prohibits direct main pushes; requested an explicit user exception to bootstrap the empty repository with local main through `930eb83`. No code or image has been pushed yet. Remaining verification still requires real pull-request and push workflow runs and checking the published image and access.
+- Bootstrap, 2026-12-03: User explicitly approved pushing to main, resolving the skill exception. Initial `git push -u origin main` failed because the default credential helper could not obtain a username; `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push -u origin main` succeeded without storing a token in Git configuration. Main now contains `930eb83`; push workflow run: https://github.com/yak1ex/kroki-plantuml-jlatexmath/actions/runs/47039701302 (in progress when recorded). A task-evidence draft PR will exercise the pull-request path without merging.
 - Remaining: With explicit authorization and a configured GitHub repository, run the workflow and verify the published image and permissions. No external GitHub resources were changed in the historical implementation.
 
 ### T003 — Verify dependency update automation
@@ -80,7 +86,7 @@ The local checks precede remote verification; T001 completed on 2026-12-03. Last
 
 ## Blocked items
 
-- None. Remote verification requires an authorized GitHub repository and external operations.
+- None. T002 repository setup and initial main push are authorized and complete; remote verification is underway.
 
 ## Cancelled items
 
