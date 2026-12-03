@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM yuzutech/kroki:0.32.1
+FROM yuzutech/kroki:0.37.1
 
 ARG PLANTUML_VERSION=1.2026.6
 ARG PLANTUML_SHA256=89948f14c93756c7a3fb7b69078ff37e8489fd79dd430c582b931e2f65358690
